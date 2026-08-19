@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- Myth MacroMKR — landing page. Deploy as a Render Static Site (free). -->
+<!-- Copyright (c) 2026 BTC Media Labs LLC. All Rights Reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Myth MacroMKR — Macro, Keybind & Talent Toolkit for WoW</title>
+<meta name="description" content="Myth MacroMKR reads and improves your World of Warcraft macros, keybinds, and talent loadouts. Free addon + optional companion app for Mac & Windows.">
+<style>
+  :root { --bg:#070b12; --panel:#0e1626; --accent:#3da9fc; --gold:#f5c451; --text:#e6edf6; --muted:#8aa0b8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  a { color:var(--accent); text-decoration:none; }
+  .wrap { max-width:920px; margin:0 auto; padding:0 24px; }
+  header { text-align:center; padding:72px 24px 40px; }
+  .logo { font-size:14px; letter-spacing:3px; color:var(--gold); text-transform:uppercase; }
+  h1 { font-size:42px; margin:14px 0; line-height:1.15; }
+  .tag { color:var(--muted); font-size:19px; max-width:620px; margin:0 auto; }
+  .cta { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:34px 0 8px; }
+  .btn { display:inline-block; padding:14px 26px; border-radius:10px; font-weight:600; }
+  .btn-primary { background:var(--accent); color:#04111f; }
+  .btn-ghost { background:var(--panel); color:var(--text); border:1px solid #22324a; }
+  .btn-gold { background:var(--gold); color:#2a1d00; }
+  section { padding:40px 0; }
+  h2 { font-size:26px; margin-bottom:18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .card { background:var(--panel); border:1px solid #1b2942; border-radius:12px; padding:20px; }
+  .card h3 { font-size:17px; margin-bottom:6px; }
+  .card p { color:var(--muted); font-size:14px; }
+  .dl { background:var(--panel); border:1px solid #1b2942; border-radius:14px; padding:28px; text-align:center; }
+  .dl small { color:var(--muted); display:block; margin-top:10px; }
+  .priv { background:var(--panel); border:1px solid #1b2942; border-radius:12px; padding:22px; }
+  .priv li { color:var(--muted); margin:6px 0 6px 18px; font-size:14px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:48px 24px; border-top:1px solid #14203400; }
+  .pill { font-size:12px; color:var(--gold); border:1px solid #3a3014; padding:3px 9px; border-radius:20px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Myth MacroMKR™</div>
+  <h1>Sharpen your macros, keybinds &amp; talents.</h1>
+  <p class="tag">A free World of Warcraft addon that reads your setup and helps you play it better — with an optional companion app for deeper, AI-powered analysis.</p>
+  <div class="cta">
+    <a class="btn btn-gold" href="https://www.curseforge.com/wow/addons/myth-macromkr" target="_blank" rel="noopener">Get the Addon (CurseForge)</a>
+    <a class="btn btn-primary" id="dlBtn" href="#download">Download the App</a>
+  </div>
+  <p class="tag" style="font-size:14px;margin-top:6px;"><span class="pill">Free</span> &nbsp; Mac &amp; Windows</p>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <h2>What we do</h2>
+    <p class="tag" style="text-align:left;max-width:none;margin-bottom:20px;">
+      Myth MacroMKR comes in two parts that work together. The <strong>free in-game addon</strong>
+      reads your setup and helps you sharpen it. The <strong>optional desktop app</strong> (Mac &amp; Windows)
+      adds deeper, AI-powered analysis of your combat logs. Use the addon on its own, or pair it with the app for the full experience.
+    </p>
+    <div class="grid">
+      <div class="card"><h3>🛠️ Spec-aware macros</h3><p>Builds clean <code>[spec:N]</code> macros in-game for all 13 classes — one keybind does the right thing in every spec.</p></div>
+      <div class="card"><h3>📜 Macro toolkit</h3><p>Scans your macros and flags issues so they actually fire when you need them.</p></div>
+      <div class="card"><h3>⚗️ Enchant &amp; gem check</h3><p>Flags any enchantable slot with no enchant and any empty socket — free stats you're leaving on the table.</p></div>
+      <div class="card"><h3>🧬 Talent loadouts</h3><p>Organize builds per activity — PvP, M+, Open World, Raid, Delves — and auto-switch by zone.</p></div>
+      <div class="card"><h3>🩺 Addon Doctor</h3><p>On login, checks your addons for out-of-date, broken, or conflicting issues and self-heals its own.</p></div>
+      <div class="card"><h3>🎯 Coaching (app)</h3><p>The companion app turns your combat logs into evidence-backed fixes — effectiveness, wasted casts, survivability, and gear gaps.</p></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <h2>Download the companion app</h2>
+    <div class="dl">
+      <p id="osNote" style="color:var(--muted);margin-bottom:18px;">Choose your platform:</p>
+      <div class="cta" style="margin-top:0;">
+        <a class="btn btn-primary" id="macDl" href="https://github.com/AlexBalmaseda/macromkr-releases/releases/latest/download/MacroMKR-Architect-macOS.zip">⬇️ Download for macOS</a>
+        <a class="btn btn-ghost" id="winDl" href="https://github.com/AlexBalmaseda/macromkr-releases/releases/latest/download/MacroMKR-Architect-Windows.zip">⬇️ Download for Windows</a>
+      </div>
+      <small>The addon works on its own; the app unlocks AI analysis &amp; combat-log insights.<br>
+      macOS: unzip → drag <strong>MacroMKR Architect.app</strong> to Applications → double-click (signed &amp; notarized by Apple). Windows: unzip &amp; run the .exe.</small>
+    </div>
+  </section>
+
+  <section>
+    <h2>Your data stays yours</h2>
+    <div class="priv">
+      <ul>
+        <li>Everything runs on <strong>your computer</strong>. No account, no tracking, no selling data.</li>
+        <li>The addon physically can't send data anywhere — WoW blocks addon network access.</li>
+        <li>The optional AI sends only a <strong>minimal slice</strong> for that one analysis, and <strong>stores nothing</strong>.</li>
+      </ul>
+      <p style="margin-top:12px;"><a href="privacy.html">Read the full Privacy policy →</a></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Questions or feedback?</h2>
+    <div class="priv">
+      <p>The best place to reach us, report a bug, or request a feature is the
+      <strong>CurseForge project page</strong> — post in the comments and we'll see it.</p>
+      <p style="margin-top:12px;"><a href="https://www.curseforge.com/wow/addons/myth-macromkr" target="_blank" rel="noopener">Visit the MacroMKR page on CurseForge →</a></p>
+    </div>
+  </section>
+
+  <section style="text-align:center;">
+    <h2>Like it? Fuel development.</h2>
+    <p class="tag" style="margin-bottom:18px;">MacroMKR is free. If it helps you, a coffee keeps the servers running.</p>
+    <a class="btn btn-gold" href="https://ko-fi.com/mythbras" target="_blank" rel="noopener">☕ Support on Ko-fi</a>
+  </section>
+
+</div>
+
+<footer>
+  Authored by Mythbras (The Venture Co) · © 2026 BTC Media Labs LLC. All Rights Reserved.<br>
+  Myth MacroMKR™ and MacroMKR™ are trademarks of BTC Media Labs LLC.<br>
+  Not affiliated with Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment, Inc.
+</footer>
+
+<script>
+  // Auto-detect OS and surface the right download as primary.
+  (function () {
+    var p = (navigator.userAgent + ' ' + navigator.platform).toLowerCase();
+    var isMac = /mac/.test(p), isWin = /win/.test(p);
+    var note = document.getElementById('osNote');
+    var mac = document.getElementById('macDl'), win = document.getElementById('winDl');
+    if (isMac) { win.className = 'btn btn-ghost'; mac.className = 'btn btn-primary'; note.textContent = 'Detected macOS — recommended download:'; }
+    else if (isWin) { mac.className = 'btn btn-ghost'; win.className = 'btn btn-primary'; note.textContent = 'Detected Windows — recommended download:'; }
+  })();
+</script>
+</body>
+</html>

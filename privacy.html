@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- Myth MacroMKR — Privacy page. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy — Myth MacroMKR</title>
+<style>
+  :root { --bg:#070b12; --panel:#0e1626; --accent:#3da9fc; --gold:#f5c451; --text:#e6edf6; --muted:#8aa0b8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  a { color:var(--accent); text-decoration:none; }
+  .wrap { max-width:760px; margin:0 auto; padding:56px 24px 80px; }
+  h1 { font-size:34px; margin-bottom:8px; }
+  h2 { font-size:21px; margin:30px 0 10px; }
+  .lead { background:var(--panel); border:1px solid #1b2942; border-radius:12px; padding:20px; color:var(--text); margin:18px 0; }
+  p, li { color:var(--muted); margin:8px 0; }
+  li { margin-left:20px; }
+  .back { display:inline-block; margin-bottom:24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Back to MacroMKR</a>
+  <h1>Privacy</h1>
+  <div class="lead">
+    MacroMKR reads your World of Warcraft data on <strong>your</strong> computer to give you
+    recommendations for <strong>your</strong> characters. That data stays on your machine. We
+    have no database of your characters, macros, or logs. The only time anything leaves your
+    computer is if <strong>you</strong> choose to run an optional AI analysis — and even then we store none of it.
+  </div>
+
+  <h2>The addon (from CurseForge)</h2>
+  <ul>
+    <li>Runs entirely inside WoW on your PC. WoW does not allow addons to use the internet, so the addon <strong>cannot send your data anywhere — ever</strong>.</li>
+    <li>It reads your macros, keybinds, and loadouts and writes its settings to WoW's normal SavedVariables file on your disk. That's it.</li>
+    <li>Recommendations are generated locally and are <strong>private to you</strong>.</li>
+  </ul>
+
+  <h2>The desktop app (optional, separate download)</h2>
+  <ul>
+    <li>Reads your local WoW files to produce analysis — <strong>all on your computer</strong>.</li>
+    <li>We have <strong>no server that stores your characters, logs, or macros</strong>. No account, no tracking.</li>
+  </ul>
+
+  <h2>The optional AI feature</h2>
+  <ul>
+    <li>AI is <strong>off by default</strong>. Nothing AI-related happens unless you turn it on.</li>
+    <li>When you do, the app sends a <strong>minimal, derived slice</strong> (your class/spec, aggregate cast counts, the macros being reviewed) to the MacroMKR server, which forwards it to Anthropic's Claude API and returns the result.</li>
+    <li>The MacroMKR server <strong>does not store your request or the response</strong> — only anonymous counters for spend limits.</li>
+    <li>Anthropic processes the request to generate the answer; per their API terms, API data is <strong>not used to train models</strong>.</li>
+    <li>We never send your account name, email, identity, payment info, or full combat logs.</li>
+  </ul>
+
+  <h2>What we never do</h2>
+  <ul>
+    <li>We never sell or share your data.</li>
+    <li>We never store your game data on a server.</li>
+    <li>We never put an API key or secret inside the addon or app.</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>Authored by Mythbras (The Venture Co) / BTC Media Labs LLC. Questions: via the CurseForge project page.</p>
+
+  <footer style="margin-top:32px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;opacity:.65">
+    © 2026 BTC Media Labs LLC. All Rights Reserved.<br>
+    Myth MacroMKR™ and MacroMKR™ are trademarks of BTC Media Labs LLC.<br>
+    Not affiliated with Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment, Inc.
+  </footer>
+</div>
+</body>
+</html>
