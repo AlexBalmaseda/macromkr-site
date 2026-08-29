@@ -13,7 +13,11 @@
   body { background:var(--bg); color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
   a { color:var(--accent); text-decoration:none; }
   .wrap { max-width:920px; margin:0 auto; padding:0 24px; }
-  header { text-align:center; padding:72px 24px 40px; }
+  header { text-align:center; padding:44px 24px 40px; }
+  .banner { width:100%; max-width:900px; height:auto; display:block; margin:0 auto 24px;
+            border-radius:14px; border:1px solid #1b2942; box-shadow:0 8px 30px rgba(0,0,0,.35); }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+             clip:rect(0,0,0,0); white-space:nowrap; border:0; }
   .logo { font-size:14px; letter-spacing:3px; color:var(--gold); text-transform:uppercase; }
   h1 { font-size:42px; margin:14px 0; line-height:1.15; }
   .tag { color:var(--muted); font-size:19px; max-width:620px; margin:0 auto; }
@@ -38,8 +42,9 @@
 </head>
 <body>
 <header>
-  <div class="logo">Myth MacroMKR™</div>
-  <h1>Sharpen your macros, keybinds &amp; talents.</h1>
+  <img class="banner" src="banner.jpg" width="1921" height="383"
+       alt="Myth MacroMKR — a free World of Warcraft addon for smarter macros, keybinds and talents." />
+  <h1 class="sr-only">Myth MacroMKR — smarter World of Warcraft macros, keybinds &amp; talents</h1>
   <p class="tag">A free World of Warcraft addon that reads your setup and helps you play it better — with an optional companion app for deeper, AI-powered analysis.</p>
   <div class="cta">
     <a class="btn btn-gold" href="https://www.curseforge.com/wow/addons/myth-macromkr" target="_blank" rel="noopener">Get the Addon (CurseForge)</a>
