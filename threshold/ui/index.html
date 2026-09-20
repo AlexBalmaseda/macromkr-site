@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Threshold</title>
+<style>
+  :root { --bg:#0b0d10; --panel:#14181e; --line:#232a33; --text:#e8edf3; --muted:#8b98a8;
+          --accent:#5aa9e6; --fired:#e5484d; --hold:#4ab86a; --warn:#f5a524; --off:#5b6b80; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font:15px/1.6 -apple-system,
+         BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 20px 72px; }
+  header { padding:36px 0 14px; }
+  h1 { font-size:30px; letter-spacing:-.4px; }
+  .sub { color:var(--muted); margin-top:4px; }
+  .privacy { background:#101a14; border:1px solid #1f3a2a; border-left:3px solid var(--hold);
+             border-radius:8px; padding:12px 14px; margin:18px 0; font-size:13px; color:#b9d8c4; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+          padding:20px; margin-bottom:16px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:1.4px; color:var(--muted);
+       margin-bottom:14px; font-weight:600; }
+  .tw { border-left:3px solid var(--off); padding:12px 0 12px 14px; margin-bottom:14px; }
+  .tw.FIRED { border-left-color:var(--fired); }
+  .tw.holding { border-left-color:var(--hold); }
+  .tw.DISARMED { border-left-color:var(--off); opacity:.55; }
+  .tw-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .pill { font-size:10px; font-weight:700; letter-spacing:1px; padding:2px 8px;
+          border-radius:20px; color:#0b0d10; }
+  .pill.FIRED { background:var(--fired); color:#fff; }
+  .pill.holding { background:var(--hold); }
+  .pill.DISARMED { background:var(--off); color:#fff; }
+  .tw-desc { font-weight:600; }
+  .tw-cond { color:var(--muted); font-size:12.5px; margin-top:3px; }
+  .tw-action { margin-top:8px; padding:10px 12px; background:#0b0f14; border-radius:8px;
+               font-size:14px; }
+  .tw-action b { color:var(--warn); }
+  .ev { color:var(--muted); font-size:12.5px; margin-top:6px; }
+  .ev a { color:var(--accent); text-decoration:none; }
+  .row { display:grid; grid-template-columns:230px 1fr 52px 96px; gap:12px;
+         align-items:center; padding:5px 0; font-size:13.5px; }
+  .row .nm { color:var(--muted); }
+  .row .nm.exit { color:var(--warn); }
+  .meter { height:9px; background:#0b0f14; border-radius:5px; overflow:hidden; }
+  .meter i { display:block; height:100%; background:var(--accent); border-radius:5px; }
+  .meter i.hot { background:var(--fired); }
+  .num { text-align:right; font-variant-numeric:tabular-nums; color:var(--muted); }
+  .who { color:var(--muted); font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th,td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase;
+       letter-spacing:.8px; }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .gap { font-size:15px; padding:14px; border-radius:10px; margin-bottom:14px; }
+  .gap.behind { background:#26090b; border:1px solid #5b1b1f; }
+  .gap.ok { background:#0f1a13; border:1px solid #23402d; }
+  .gap b { font-size:22px; }
+  .foot { color:var(--muted); font-size:12.5px; padding-top:26px; margin-top:26px;
+          border-top:1px solid var(--line); }
+  .err { background:#26090b; border:1px solid #5b1b1f; border-radius:10px; padding:20px; }
+  code { background:#0b0f14; padding:2px 6px; border-radius:4px; color:var(--warn);
+         font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Threshold</h1>
+    <p class="sub" id="sub">Loading…</p>
+  </header>
+  <div class="privacy">
+    This page is served from your own machine and makes no network requests. It has no
+    analytics, no fonts, no scripts and no images from anywhere else. Everything below
+    came from <code>ui/data.json</code>, which you generated locally and should delete
+    when you are done with it.
+  </div>
+  <div id="content"></div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+const esc = s => String(s == null ? "" : s)
+  .replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function tripwires(data) {
+  const fired = data.tripwires.filter(t => t.state === "FIRED");
+  const rest = data.tripwires.filter(t => t.state !== "FIRED");
+  const one = t => `
+    <div class="tw ${esc(t.state)}">
+      <div class="tw-head">
+        <span class="pill ${esc(t.state)}">${esc(t.state)}</span>
+        <span class="tw-desc">${esc(t.description)}</span>
+      </div>
+      <div class="tw-cond">Fires when: ${esc(t.condition)}
+        &nbsp;·&nbsp; action needs ${t.lead_time_days} days</div>
+      ${t.state === "FIRED"
+        ? `<div class="tw-action"><b>Already decided:</b> ${esc(t.action)}</div>` : ""}
+      ${(t.evidence || []).slice(0, 3).map(e => `<div class="ev">· ${esc(e.published)}
+          ${e.url ? `<a href="${esc(e.url)}" rel="noreferrer noopener">${esc(e.title)}</a>`
+                  : esc(e.title)}</div>`).join("")}
+      ${t.note ? `<div class="ev">${esc(t.note)}</div>` : ""}
+    </div>`;
+
+  const banner = fired.length
+    ? `<h2>${fired.length} tripwire${fired.length > 1 ? "s" : ""} fired — you already decided what to do</h2>`
+    : `<h2>No tripwire fired &mdash; this is not an all-clear</h2>
+       <p class="ev" style="margin-bottom:14px">It means the conditions you wrote down
+       have not been met by the documents you have ingested <em>and confirmed</em>.
+       ${data.pending_review} finding(s) are still awaiting review.</p>`;
+  return `<div class="card">${banner}${fired.map(one).join("")}${rest.map(one).join("")}</div>`;
+}
+
+function ladder(data) {
+  const rows = data.indicators.map(i => {
+    const pct = Math.min(100, (i.weight / 4) * 100);
+    return `<div class="row">
+      <span class="nm ${i.exit_critical ? "exit" : ""}" title="${esc(i.question)}">
+        ${esc(i.name)}${i.exit_critical ? " ⚑" : ""}</span>
+      <span class="meter"><i class="${i.weight >= 2.5 ? "hot" : ""}" style="width:${pct}%"></i></span>
+      <span class="num">${i.weight.toFixed(1)}</span>
+      <span class="who">${esc(i.who || "—")}</span>
+    </div>`;
+  }).join("");
+  return `<div class="card"><h2>Escalation ladder — severity × relevance, and who carries it</h2>
+    ${rows}
+    <p class="ev" style="margin-top:12px">⚑ marks the rungs that degrade your ability to
+    leave. Those are the ones where being early costs paperwork and being late costs
+    everything.</p></div>`;
+}
+
+function people(data) {
+  const rows = data.people.map(p => `<tr>
+      <td>${esc(p.label)}</td><td>${esc(p.status.replace(/_/g, " "))}</td>
+      <td class="n">${p.peak.toFixed(1)}</td><td class="n">${p.exit_pressure.toFixed(1)}</td>
+      <td class="who">${esc((p.matches[0] || {}).reason || "—")}</td>
+    </tr>`).join("");
+  const shared = data.household.shared_destinations;
+  return `<div class="card"><h2>Who this actually lands on</h2>
+    <table><thead><tr><th>member</th><th>status</th><th class="n">peak</th>
+      <th class="n">exit&nbsp;pressure</th><th>heaviest match</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+    <p class="ev" style="margin-top:12px">Countries every member could enter today:
+      <b>${shared.length ? shared.map(esc).join(", ") : "NONE"}</b>.
+      ${shared.length ? "" : "There is no single country this household can move to together. That is the constraint to solve first."}</p>
+  </div>`;
+}
+
+function readiness(data) {
+  const r = data.readiness;
+  const path = r.critical_path.map(s => `<tr><td>${esc(s.description)}</td>
+      <td class="who">${esc(s.owner || "household")}</td>
+      <td class="n">${s.days_required}d</td></tr>`).join("");
+  // A fired tripwire outranks the window assumption. If something you already
+  // decided to act on needs action sooner than you can be ready, the honest
+  // headline is the shortfall, not the notional margin.
+  const lead = data.shortest_fired_lead_time;
+  const squeezed = lead != null && r.days_to_ready > lead;
+  const state = (r.behind || squeezed) ? "behind" : "ok";
+  const headline = squeezed
+    ? `<b>${r.days_to_ready - lead} days short.</b> A tripwire you already decided on
+       calls for action within ${lead} days, and your exit takes ${r.days_to_ready}.
+       ${data.fired_count} tripwire${data.fired_count > 1 ? "s have" : " has"} fired.`
+    : r.behind
+      ? `<b>${r.gap} days behind.</b> Your exit takes ${r.days_to_ready} days.
+         You assumed you have ${r.window_days}. If that assumption holds,
+         starting today is already too late.`
+      : `<b>${-r.gap} days of margin.</b> Your exit takes ${r.days_to_ready} days
+         and you assumed you have ${r.window_days}.`;
+  return `<div class="card"><h2>Lead-time gap</h2>
+    <div class="gap ${state}">${headline}</div>
+    ${squeezed && !r.behind ? `<p class="ev">Against the window you assumed
+      (${r.window_days} days) there would be ${-r.gap} days of slack. Against the
+      tripwire that has actually fired, there is not.</p>` : ""}
+    <p class="ev">Stage reached: <b>${esc(r.stage_name)}</b> · ${r.done}/${r.total} steps done.
+      The window figure is <em>your assumption</em>, not a measurement — nothing in this
+      tool knows how long you have.</p>
+    ${path ? `<table style="margin-top:12px"><thead><tr><th>critical path</th><th>owner</th>
+      <th class="n">days</th></tr></thead><tbody>${path}</tbody></table>` : ""}
+    ${r.owners_on_path.length ? `<p class="ev" style="margin-top:10px">The path runs through
+      <b>${r.owners_on_path.map(esc).join(", ")}</b>. The household moves at this
+      person's speed.</p>` : ""}
+  </div>`;
+}
+
+function render(data) {
+  document.getElementById("sub").textContent =
+    `${data.household.country}${data.household.region ? " / " + data.household.region : ""}`
+    + `${data.household.destination ? " → " + data.household.destination : ""}`
+    + `  ·  as of ${data.as_of}`;
+  document.getElementById("content").innerHTML =
+    tripwires(data) + readiness(data) + ladder(data) + people(data);
+  document.getElementById("foot").innerHTML =
+    "Threshold reports what your rules matched in what you ingested. It does not know "
+    + "what is happening, it cannot tell you that staying is safe, and it is not legal "
+    + "advice. Talk to an immigration lawyer about the actual paperwork.";
+}
+
+fetch("data.json", { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .then(render)
+  .catch(err => {
+    document.getElementById("sub").textContent = "No data loaded.";
+    document.getElementById("content").innerHTML = `<div class="err">
+      <p><b>${esc(err.message)}</b></p>
+      <p style="margin-top:10px">Browsers block <code>fetch()</code> from
+      <code>file://</code>. Generate the data and serve this folder locally:</p>
+      <p style="margin-top:10px"><code>python -m threshold demo</code><br>
+      <code>python -m threshold export --i-understand</code><br>
+      <code>python -m http.server -d ui 8000</code></p>
+      <p style="margin-top:10px">Then open <code>http://localhost:8000</code>.
+      Nothing is served beyond your own machine.</p></div>`;
+  });
+</script>
+</body>
+</html>

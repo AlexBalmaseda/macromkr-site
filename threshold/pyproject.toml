@@ -1,0 +1,15 @@
+[project]
+name = "threshold"
+version = "0.1.0"
+description = "Private, local-first personal early warning for civil-liberty and conflict risk"
+requires-python = ">=3.10"
+dependencies = ["cryptography>=41"]   # profile vault encryption; nothing else
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]                   # tests also run under `python -m unittest`
+
+[project.scripts]
+threshold = "threshold.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["threshold*"]

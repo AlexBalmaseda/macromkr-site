@@ -1,0 +1,857 @@
+{
+  "_about": "Detection rules mapping public-record language to escalation-ladder indicators. These are CANDIDATE detectors: a match is a prompt to read the document yourself, never a conclusion. Every rule is structural \u2014 it describes a kind of government action, not a party, person or ideology \u2014 and every rule is editable. If a rule produces noise for you, change it; if you find a pattern it misses, add it.",
+  "_matching": "`all_of` is a list of OR-groups. Every group must contribute at least one matching phrase, which is what keeps precision up: 'passport' alone matches routine notices, 'passport' AND 'revoke' does not. `none_of` suppresses known false positives. Matching is case-insensitive over title + summary.",
+  "_severity": "A rule's `max_severity` caps it; the document's kind sets the actual level (proposal=1, enacted=2, operation=3). So the same language scores lower as a bill than as a final rule, and higher again once it is being applied.",
+  "rules": [
+    {
+      "id": "registry_creation",
+      "indicator": "categorization",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "registry",
+          "register of",
+          "registration requirement",
+          "shall register",
+          "central database",
+          "list of individuals",
+          "enumerate"
+        ],
+        [
+          "require",
+          "mandatory",
+          "shall submit",
+          "must report",
+          "establish",
+          "maintain a"
+        ]
+      ],
+      "none_of": [
+        "vessel registry",
+        "trademark register",
+        "chemical registry",
+        "firearms registry"
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Creates or expands a requirement for a class of people to be enumerated on an official list."
+    },
+    {
+      "id": "interagency_data_sharing",
+      "indicator": "categorization",
+      "max_severity": 3,
+      "all_of": [
+        [
+          "data sharing",
+          "information sharing",
+          "share information",
+          "disclose records",
+          "transfer of records",
+          "interagency agreement",
+          "matching program"
+        ],
+        [
+          "immigration status",
+          "citizenship status",
+          "alien",
+          "noncitizen",
+          "biometric",
+          "tax return information",
+          "benefit records"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Links records held by agencies that previously kept them apart, which is how a category becomes operationally findable."
+    },
+    {
+      "id": "legal_definition_of_category",
+      "indicator": "categorization",
+      "max_severity": 3,
+      "all_of": [
+        [
+          "definition of",
+          "shall mean",
+          "defined as",
+          "for purposes of this",
+          "classification of"
+        ],
+        [
+          "alien",
+          "noncitizen",
+          "national origin",
+          "religious",
+          "ethnic",
+          "foreign national"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Writes a legal definition of who belongs to a category \u2014 the administrative step that precedes acting on it."
+    },
+    {
+      "id": "hearing_removed",
+      "indicator": "due_process",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "without a hearing",
+          "expedited removal",
+          "summary removal",
+          "waive the hearing",
+          "no hearing shall",
+          "streamlined removal"
+        ],
+        [
+          "remove",
+          "removal",
+          "deport",
+          "detain",
+          "custody",
+          "order"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Removes the hearing that stands between an accusation and its execution."
+    },
+    {
+      "id": "detention_without_bond",
+      "indicator": "due_process",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "detention",
+          "detain",
+          "custody",
+          "confinement"
+        ],
+        [
+          "without bond",
+          "no bond",
+          "mandatory detention",
+          "indefinite",
+          "pending removal",
+          "ineligible for release"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Detention that does not end on a schedule set by a court."
+    },
+    {
+      "id": "judicial_review_stripped",
+      "indicator": "due_process",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "judicial review",
+          "review by any court",
+          "jurisdiction of the courts",
+          "habeas corpus",
+          "no court shall"
+        ],
+        [
+          "shall not",
+          "precluded",
+          "barred",
+          "divested",
+          "stripped",
+          "unreviewable",
+          "suspend"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Closes the route by which an error could be corrected."
+    },
+    {
+      "id": "emergency_powers_invoked",
+      "indicator": "due_process",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "national emergency",
+          "state of emergency",
+          "emergency powers",
+          "insurrection act",
+          "alien enemies act",
+          "martial law",
+          "invasion"
+        ],
+        [
+          "invoke",
+          "declare",
+          "proclaim",
+          "pursuant to the authority",
+          "authority under",
+          "extend",
+          "renew"
+        ]
+      ],
+      "none_of": [
+        "natural disaster",
+        "hurricane",
+        "wildfire",
+        "flood",
+        "public health emergency",
+        "earthquake"
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Invokes wartime or emergency authority, which historically suspends ordinary protection for a named category first."
+    },
+    {
+      "id": "denaturalization",
+      "indicator": "status_revocation",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "denaturalization",
+          "revoke naturalization",
+          "revocation of citizenship",
+          "cancel the certificate of naturalization",
+          "loss of nationality",
+          "expatriation"
+        ]
+      ],
+      "affects": [
+        "status:citizen_naturalized",
+        "trait:dual_national"
+      ],
+      "rationale": "Reopens citizenship already granted. Historically aimed first at the naturalised and the dual-national."
+    },
+    {
+      "id": "status_termination",
+      "indicator": "status_revocation",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "terminate",
+          "termination of",
+          "rescind",
+          "revoke",
+          "vacate",
+          "wind down",
+          "end the"
+        ],
+        [
+          "temporary protected status",
+          "deferred action",
+          "humanitarian parole",
+          "work authorization",
+          "lawful permanent resident status",
+          "refugee status",
+          "asylum grant"
+        ]
+      ],
+      "affects": [
+        "status:protected_temporary",
+        "status:asylum_pending",
+        "status:permanent_resident"
+      ],
+      "rationale": "Cancels a status people currently hold and have built their lives around."
+    },
+    {
+      "id": "birthright_challenge",
+      "indicator": "status_revocation",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "birthright citizenship",
+          "citizenship at birth",
+          "subject to the jurisdiction thereof",
+          "derivative citizenship"
+        ],
+        [
+          "limit",
+          "deny",
+          "shall not extend",
+          "exclude",
+          "reinterpret",
+          "clarify that",
+          "no longer"
+        ]
+      ],
+      "affects": [
+        "status:citizen_birth"
+      ],
+      "rationale": "Reaches the status normally treated as unconditional \u2014 and therefore the one families plan around."
+    },
+    {
+      "id": "passport_action",
+      "indicator": "exit_restriction",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "passport",
+          "travel document",
+          "certificate of identity"
+        ],
+        [
+          "revoke",
+          "revocation",
+          "invalidate",
+          "restrict",
+          "deny",
+          "suspend",
+          "surrender",
+          "limited validity",
+          "annotate",
+          "endorsement",
+          "recall"
+        ]
+      ],
+      "none_of": [
+        "fee schedule",
+        "routine processing",
+        "passport agency hours",
+        "appointment availability"
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Acts on the document you would leave with. In 1938 this step took the form of a stamp."
+    },
+    {
+      "id": "exit_levy",
+      "indicator": "exit_restriction",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "exit",
+          "departure",
+          "expatriation",
+          "emigration",
+          "leaving the country",
+          "renounc"
+        ],
+        [
+          "tax",
+          "fee",
+          "levy",
+          "bond",
+          "charge",
+          "penalty",
+          "forfeit",
+          "asset"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Makes leaving expensive, which is how exit was closed in the 1930s before it was closed by force."
+    },
+    {
+      "id": "departure_permission",
+      "indicator": "exit_restriction",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "exit permit",
+          "permission to depart",
+          "authorization to leave",
+          "departure control",
+          "no-fly",
+          "watchlist",
+          "travel ban",
+          "boarding denial"
+        ],
+        [
+          "require",
+          "shall obtain",
+          "prohibited",
+          "barred",
+          "placed on",
+          "subject to"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Converts leaving from a right into a permission."
+    },
+    {
+      "id": "destination_tightening",
+      "indicator": "exit_restriction",
+      "max_severity": 3,
+      "jurisdiction_scope": "destination",
+      "all_of": [
+        [
+          "asylum",
+          "refugee",
+          "permanent residence",
+          "immigration levels",
+          "sponsorship",
+          "family reunification",
+          "work permit"
+        ],
+        [
+          "suspend",
+          "pause",
+          "cap",
+          "reduce",
+          "moratorium",
+          "bar",
+          "tighten",
+          "restrict",
+          "lower the"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "The door closes from the far side too. Evian in 1938 was not about German policy."
+    },
+    {
+      "id": "detention_capacity",
+      "indicator": "enforcement_capacity",
+      "max_severity": 3,
+      "all_of": [
+        [
+          "detention facility",
+          "detention capacity",
+          "detention beds",
+          "holding facility",
+          "processing center",
+          "family residential center"
+        ],
+        [
+          "expand",
+          "construct",
+          "contract",
+          "award",
+          "increase",
+          "additional",
+          "solicitation",
+          "procure"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Capacity is built before it is used, and creates pressure to be filled."
+    },
+    {
+      "id": "enforcement_quota",
+      "indicator": "enforcement_capacity",
+      "max_severity": 3,
+      "all_of": [
+        [
+          "quota",
+          "target of",
+          "goal of",
+          "benchmark of",
+          "minimum of"
+        ],
+        [
+          "arrest",
+          "removal",
+          "deportation",
+          "apprehension",
+          "detainer"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "A numeric target changes enforcement from responsive to extractive."
+    },
+    {
+      "id": "deputization",
+      "indicator": "enforcement_capacity",
+      "max_severity": 3,
+      "all_of": [
+        [
+          "287(g)",
+          "deputize",
+          "delegate authority",
+          "memorandum of agreement",
+          "state and local law enforcement",
+          "national guard",
+          "civilian enforcement",
+          "private contractor"
+        ],
+        [
+          "immigration enforcement",
+          "enforce federal",
+          "perform the functions",
+          "authority to arrest",
+          "detain",
+          "deploy"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Expands who may lawfully detain you, and dilutes who is accountable when they do."
+    },
+    {
+      "id": "informant_bounty",
+      "indicator": "enforcement_capacity",
+      "max_severity": 3,
+      "all_of": [
+        [
+          "reward",
+          "bounty",
+          "cash payment",
+          "compensation for",
+          "private right of action"
+        ],
+        [
+          "report",
+          "information leading to",
+          "tip",
+          "identify",
+          "whereabouts"
+        ],
+        [
+          "unlawful presence",
+          "immigration violation",
+          "undocumented",
+          "illegal alien",
+          "harboring"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Pays neighbours to report neighbours, which is how surveillance becomes ambient."
+    },
+    {
+      "id": "local_operation",
+      "indicator": "local_enforcement",
+      "max_severity": 3,
+      "all_of": [
+        [
+          "operation",
+          "raid",
+          "checkpoint",
+          "sweep",
+          "enforcement action",
+          "workplace action",
+          "targeted enforcement",
+          "surge"
+        ],
+        [
+          "conducted",
+          "carried out",
+          "announced",
+          "deployed",
+          "arrests",
+          "detained",
+          "apprehended",
+          "launched"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "An enforcement action somewhere. Proximity to your own locality is what makes it actionable."
+    },
+    {
+      "id": "protected_location_removed",
+      "indicator": "local_enforcement",
+      "max_severity": 3,
+      "all_of": [
+        [
+          "school",
+          "hospital",
+          "place of worship",
+          "church",
+          "courthouse",
+          "shelter",
+          "sensitive location",
+          "protected area"
+        ],
+        [
+          "rescind",
+          "no longer",
+          "permit enforcement",
+          "enforcement action",
+          "may be conducted",
+          "remove the restriction",
+          "revoke the policy"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Removes the places people could previously go without risk of arrest \u2014 schools, clinics, worship. Shrinks ordinary life before it shrinks freedom."
+    },
+    {
+      "id": "dehumanizing_language",
+      "indicator": "official_rhetoric",
+      "max_severity": 2,
+      "all_of": [
+        [
+          "infestation",
+          "infest",
+          "vermin",
+          "poisoning the blood",
+          "subhuman",
+          "animals",
+          "scum",
+          "plague of",
+          "swarm",
+          "horde",
+          "invaders",
+          "not human",
+          "breeding"
+        ],
+        [
+          "migrant",
+          "immigrant",
+          "alien",
+          "refugee",
+          "asylum seeker",
+          "noncitizen",
+          "these people",
+          "they are"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Language that reclassifies people as contamination. Stanton's fourth stage; it precedes policy rather than decorating it."
+    },
+    {
+      "id": "collective_disloyalty_claim",
+      "indicator": "official_rhetoric",
+      "max_severity": 2,
+      "all_of": [
+        [
+          "disloyal",
+          "enemy within",
+          "fifth column",
+          "sleeper",
+          "not really",
+          "can never be",
+          "inherently"
+        ],
+        [
+          "citizen",
+          "community",
+          "population",
+          "group",
+          "minority",
+          "faith",
+          "religion",
+          "ethnic"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Attributes disloyalty to a category regardless of individual conduct or legal status."
+    },
+    {
+      "id": "organized_group_violence",
+      "indicator": "non_state_violence",
+      "max_severity": 3,
+      "all_of": [
+        [
+          "armed group",
+          "militia",
+          "paramilitary",
+          "vigilante",
+          "organized group",
+          "armed men",
+          "masked men"
+        ],
+        [
+          "attack",
+          "assault",
+          "raid",
+          "threaten",
+          "patrol",
+          "intimidate",
+          "arson",
+          "storm"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Organised non-state violence directed at a category."
+    },
+    {
+      "id": "impunity_for_political_violence",
+      "indicator": "non_state_violence",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "pardon",
+          "commutation",
+          "charges dropped",
+          "declined to prosecute",
+          "dismissed the charges",
+          "immunity from prosecution",
+          "no charges"
+        ],
+        [
+          "political violence",
+          "attack",
+          "assault",
+          "militia",
+          "riot",
+          "intimidation",
+          "threat"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Tolerated violence is state violence conducted deniably. Impunity is the measurable part."
+    },
+    {
+      "id": "court_defiance",
+      "indicator": "guardrail_erosion",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "court order",
+          "injunction",
+          "ruling",
+          "judgment",
+          "stay issued",
+          "supreme court"
+        ],
+        [
+          "defy",
+          "refuse to comply",
+          "will not comply",
+          "ignore",
+          "disregard",
+          "noncompliance",
+          "proceed regardless"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "If orders are optional, every other protection on this list is advisory."
+    },
+    {
+      "id": "oversight_removal",
+      "indicator": "guardrail_erosion",
+      "max_severity": 3,
+      "all_of": [
+        [
+          "inspector general",
+          "special counsel",
+          "ethics office",
+          "oversight board",
+          "auditor",
+          "career civil servant",
+          "merit system"
+        ],
+        [
+          "remove",
+          "fire",
+          "dismiss",
+          "terminate",
+          "replace",
+          "abolish",
+          "reclassify",
+          "reassign"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Removes the people whose job is to notice."
+    },
+    {
+      "id": "press_restriction",
+      "indicator": "guardrail_erosion",
+      "max_severity": 3,
+      "all_of": [
+        [
+          "press credential",
+          "journalist",
+          "news organization",
+          "broadcast license",
+          "media access"
+        ],
+        [
+          "revoke",
+          "restrict",
+          "deny",
+          "suspend",
+          "ban",
+          "exclude",
+          "condition"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Restricts the mechanism by which any of this becomes known."
+    },
+    {
+      "id": "election_interference",
+      "indicator": "guardrail_erosion",
+      "max_severity": 4,
+      "all_of": [
+        [
+          "election",
+          "electoral",
+          "ballot",
+          "vote count",
+          "certification",
+          "electors"
+        ],
+        [
+          "refuse to certify",
+          "decertify",
+          "overturn",
+          "set aside",
+          "annul",
+          "replace the",
+          "reject the results"
+        ]
+      ],
+      "affects": [
+        "*"
+      ],
+      "rationale": "Removes the mechanism by which any of this could be reversed peacefully."
+    }
+  ],
+  "category_phrases": {
+    "lawful permanent resident": "status:permanent_resident",
+    "green card": "status:permanent_resident",
+    "naturalized citizen": "status:citizen_naturalized",
+    "naturalization": "status:citizen_naturalized",
+    "temporary protected status": "status:protected_temporary",
+    "deferred action": "status:protected_temporary",
+    "humanitarian parole": "status:protected_temporary",
+    "asylum seeker": "status:asylum_pending",
+    "asylum applicant": "status:asylum_pending",
+    "pending asylum": "status:asylum_pending",
+    "undocumented": "status:undocumented",
+    "unlawfully present": "status:undocumented",
+    "illegal alien": "status:undocumented",
+    "nonimmigrant": "status:visa_holder",
+    "visa holder": "status:visa_holder",
+    "student visa": "status:visa_holder",
+    "stateless": "status:stateless",
+    "birthright citizenship": "status:citizen_birth",
+    "dual national": "trait:dual_national",
+    "dual citizen": "trait:dual_national",
+    "national origin": "national_origin:*",
+    "religious": "religion:*",
+    "religion": "religion:*",
+    "ethnic": "ethnicity:*",
+    "journalist": "political_activity:*",
+    "political activity": "political_activity:*",
+    "organizer": "political_activity:*"
+  }
+}

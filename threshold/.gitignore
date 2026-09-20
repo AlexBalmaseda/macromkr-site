@@ -1,0 +1,16 @@
+# Nothing about a household should ever reach a repository.
+*.vault
+*.vault.tmp
+*.db
+*.db-wal
+*.db-shm
+ui/data.json
+observations.jsonl
+observations.csv
+mine.json
+*.json.bak
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
