@@ -1,0 +1,10 @@
+*.db
+*.db-wal
+*.db-shm
+.env
+dashboard/data.json
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/

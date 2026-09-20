@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bellwether — Conflict Early Warning</title>
+<style>
+  :root { --bg:#070b12; --panel:#0e1626; --line:#1b2942; --accent:#3da9fc; --gold:#f5c451;
+          --text:#e6edf6; --muted:#8aa0b8;
+          --low:#4ab86a; --elevated:#f5c451; --high:#f08a3c; --severe:#e5484d; --none:#5b6b80; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text);
+         font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:1060px; margin:0 auto; padding:0 20px 64px; }
+  header { padding:40px 0 20px; }
+  .logo { font-size:12px; letter-spacing:3px; color:var(--gold); text-transform:uppercase; }
+  h1 { font-size:34px; margin:10px 0 6px; }
+  .sub { color:var(--muted); }
+  .caveat { background:#1d1405; border:1px solid #4a3a12; border-left:3px solid var(--gold);
+            border-radius:8px; padding:14px 16px; margin:22px 0; font-size:13.5px; color:#e8d9ae; }
+  .meta { display:flex; gap:22px; flex-wrap:wrap; color:var(--muted); font-size:13px;
+          border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+          padding:12px 0; margin-bottom:26px; }
+  .meta b { color:var(--text); font-weight:600; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+          padding:20px; margin-bottom:16px; }
+  .chead { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  .cname { font-size:20px; font-weight:600; }
+  .chip { font-size:11px; font-weight:700; letter-spacing:1px; padding:3px 10px;
+          border-radius:20px; color:#08121f; }
+  .chip.LOW{background:var(--low)} .chip.ELEVATED{background:var(--elevated)}
+  .chip.HIGH{background:var(--high)} .chip.SEVERE{background:var(--severe);color:#fff}
+  .chip.INSUFFICIENT_DATA{background:var(--none);color:#fff}
+  .prob { margin-left:auto; text-align:right; }
+  .prob .p { font-size:26px; font-weight:700; }
+  .prob .r { color:var(--muted); font-size:12px; }
+  .spark { margin:16px 0 4px; }
+  .drivers { margin-top:14px; border-top:1px solid var(--line); padding-top:14px; }
+  .drow { display:grid; grid-template-columns:190px 1fr 96px; gap:12px; align-items:center;
+          padding:5px 0; font-size:13px; }
+  .dname { color:var(--muted); }
+  .bar { position:relative; height:9px; background:#0a1220; border-radius:5px; }
+  .bar i { position:absolute; top:0; bottom:0; border-radius:5px; }
+  .bar i.pos { background:var(--high); } .bar i.neg { background:#2f6f8f; }
+  .bar u { position:absolute; top:-3px; bottom:-3px; left:50%; width:1px; background:#2b3b53; }
+  .dval { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  details { margin-top:12px; }
+  summary { cursor:pointer; color:var(--accent); font-size:13px; }
+  .ev { color:var(--muted); font-size:12.5px; margin:6px 0 0 16px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+  th,td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--line);
+          font-variant-numeric:tabular-nums; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:600; }
+  .verdict { margin-top:14px; padding:12px 14px; border-radius:8px; background:#0a1220;
+             border-left:3px solid var(--accent); font-size:13.5px; color:#cfe0f2; }
+  .err { background:#25090b; border:1px solid #5b1b1f; border-radius:10px; padding:20px;
+         margin-top:24px; }
+  .err code { background:#0a1220; padding:2px 6px; border-radius:4px; color:var(--gold); }
+  footer { color:var(--muted); font-size:12px; padding-top:30px; border-top:1px solid var(--line);
+           margin-top:30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Bellwether</div>
+    <h1>Conflict &amp; security early warning</h1>
+    <p class="sub">Coverage-normalised behavioural indicators, scored against each country's own baseline.</p>
+  </header>
+
+  <div class="caveat" id="caveat">Loading…</div>
+  <div class="meta" id="meta"></div>
+  <div id="content"></div>
+  <div id="backtest"></div>
+
+  <footer>
+    Built from public event data. Country-level aggregates only — this tool does not
+    track individuals. Read <code>README.md</code> for sourcing, limitations and licensing
+    before relying on anything here.
+  </footer>
+</div>
+
+<script>
+const BANDS = ["SEVERE", "HIGH", "ELEVATED", "LOW", "INSUFFICIENT_DATA"];
+const pct = v => (v * 100).toFixed(1) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// Every trend chart shares one y-scale. Auto-scaling each card to its own max
+// makes a 2%-to-3% wobble look identical to a country sliding into civil war,
+// which is the single easiest way for a dashboard like this to mislead.
+let Y_MAX = 0.5, BAND_LINES = [];
+
+function sparkline(history) {
+  if (!history || history.length < 2) return "";
+  const vals = history.map(h => h.probability);
+  const w = 320, h = 96, n = vals.length;
+  const y = v => h - (Math.min(v, Y_MAX) / Y_MAX) * (h - 8) - 4;
+  const pts = vals.map((v, i) => [(i / (n - 1)) * w, y(v)]);
+  const line = pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  const last = pts[pts.length - 1];
+  const guides = BAND_LINES.filter(b => b.value < Y_MAX).map(b =>
+    `<line x1="0" x2="${w}" y1="${y(b.value).toFixed(1)}" y2="${y(b.value).toFixed(1)}"
+           stroke="${b.color}" stroke-width="1" stroke-dasharray="3 4" opacity=".4"></line>`
+  ).join("");
+  return `<div style="display:flex;align-items:stretch;gap:8px" class="spark">
+      <div style="display:flex;flex-direction:column;justify-content:space-between;
+                  color:var(--muted);font-size:10px;text-align:right;min-width:26px">
+        <span>${pct(Y_MAX)}</span><span>0%</span>
+      </div>
+      <svg width="100%" height="96" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"
+           role="img" aria-label="Risk trend over the last ${n} weeks, scale 0 to ${pct(Y_MAX)}">
+        ${guides}
+        <polygon points="0,${h} ${line} ${w},${h}" fill="rgba(61,169,252,.12)"></polygon>
+        <polyline points="${line}" fill="none" stroke="#3da9fc" stroke-width="2"
+                  stroke-linejoin="round" vector-effect="non-scaling-stroke"></polyline>
+        <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.5" fill="#3da9fc"></circle>
+      </svg>
+    </div>
+    <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:11px;
+                margin-left:34px">
+      <span>${esc(history[0].date)}</span><span>${n} weeks, same scale on every card</span>
+      <span>${esc(history[n-1].date)}</span>
+    </div>`;
+}
+
+function driverRow(d) {
+  // Contributions are log-odds; ±1.0 is a wide bar. Centre line = no effect.
+  const mag = Math.min(Math.abs(d.contribution) / 1.0, 1) * 50;
+  const cls = d.contribution >= 0 ? "pos" : "neg";
+  const style = d.contribution >= 0
+    ? `left:50%;width:${mag}%` : `right:50%;width:${mag}%`;
+  return `<div class="drow">
+      <span class="dname">${esc(d.signal.replace(/_/g, " "))}</span>
+      <span class="bar"><u></u><i class="${cls}" style="${style}"></i></span>
+      <span class="dval">z ${d.z >= 0 ? "+" : ""}${d.z.toFixed(2)}</span>
+    </div>`;
+}
+
+function evidence(drivers) {
+  const items = drivers.flatMap(d => d.evidence.map(e => ({ signal: d.signal, text: e })));
+  if (!items.length) return "";
+  return `<details><summary>What the signals are made of (${items.length} reports)</summary>
+    ${items.map(i => `<div class="ev"><b>${esc(i.signal.replace(/_/g," "))}</b> — ${esc(i.text)}</div>`).join("")}
+  </details>`;
+}
+
+function countryCard(c) {
+  const ratio = c.baseline_rate > 0 ? (c.probability / c.baseline_rate).toFixed(1) : "–";
+  return `<div class="card">
+    <div class="chead">
+      <span class="cname">${esc(c.name || c.country)}</span>
+      <span class="chip ${esc(c.band)}">${esc(c.band.replace(/_/g, " "))}</span>
+      <span class="prob">
+        <div class="p">${pct(c.probability)}</div>
+        <div class="r">${ratio}× base rate · ${c.coverage.events_in_window} events in window</div>
+      </span>
+    </div>
+    ${sparkline(c.history)}
+    <div class="drivers">${c.drivers.map(driverRow).join("")}</div>
+    ${evidence(c.drivers)}
+  </div>`;
+}
+
+function backtestPanel(b) {
+  if (!b) return "";
+  if (b.error) return `<div class="card"><h2>Backtest</h2><p class="sub">${esc(b.error)}</p></div>`;
+  const rows = ["model", "persistence", "base_rate"].map(k => {
+    const m = b.metrics[k];
+    return `<tr><td>${k}</td><td>${m.brier.toFixed(5)}</td><td>${m.log_loss.toFixed(4)}</td>
+            <td>${m.auc === null ? "n/a" : m.auc.toFixed(3)}</td>
+            <td>${m.brier_skill.toFixed(3)}</td></tr>`;
+  }).join("");
+  return `<div class="card">
+    <div class="cname">Backtest — does this actually work?</div>
+    <p class="sub" style="font-size:13px;margin-top:6px">
+      ${b.n_country_days} country-days, ${b.n_countries} countries.
+      Escalation occurred in ${pct(b.observed_event_rate)} of them.
+      <b>persistence</b> is the naive "already violent" predictor — the bar that matters.
+    </p>
+    <table><thead><tr><th>predictor</th><th>Brier</th><th>log loss</th><th>AUC</th>
+      <th>Brier skill</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="verdict">${esc(b.verdict)}</div>
+  </div>`;
+}
+
+function render(data) {
+  document.getElementById("caveat").textContent = data.caveat;
+  document.getElementById("meta").innerHTML = `
+    <span>as of <b>${esc(data.as_of)}</b></span>
+    <span>horizon <b>${data.horizon_days}d</b></span>
+    <span>window <b>${data.window_days}d</b> vs <b>${data.baseline_days}d</b> baseline</span>
+    <span>model <b>${esc(data.model_version)}</b></span>
+    <span><b>${data.data_range.total_events.toLocaleString()}</b> events
+      (${esc(data.data_range.first)} → ${esc(data.data_range.last)})</span>`;
+  // Fix the shared y-scale to cover every series, with the band cut points on it.
+  const allProbs = data.countries.flatMap(c => (c.history || []).map(h => h.probability))
+                                 .concat(data.countries.map(c => c.probability));
+  Y_MAX = Math.min(1, Math.max(0.2, Math.ceil(Math.max(...allProbs, 0) * 10) / 10));
+  BAND_LINES = [{ value: 0.10, color: "#f5c451" }, { value: 0.25, color: "#f08a3c" },
+                { value: 0.50, color: "#e5484d" }];
+  const sorted = [...data.countries].sort((a, b) =>
+    (BANDS.indexOf(a.band) - BANDS.indexOf(b.band)) || (b.probability - a.probability));
+  document.getElementById("content").innerHTML =
+    sorted.length ? sorted.map(countryCard).join("")
+                  : `<div class="card sub">No scored countries in this export.</div>`;
+  document.getElementById("backtest").innerHTML = backtestPanel(data.backtest);
+}
+
+fetch("data.json", { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .then(render)
+  .catch(err => {
+    document.getElementById("caveat").textContent =
+      "Could not load data.json.";
+    document.getElementById("content").innerHTML = `<div class="err">
+      <p><b>${esc(err.message)}</b></p>
+      <p style="margin-top:10px">Browsers block <code>fetch()</code> from <code>file://</code>,
+      so opening this file directly will not work. Generate the data and serve the folder:</p>
+      <p style="margin-top:10px"><code>python -m bellwether demo</code><br>
+      <code>python -m bellwether export --with-backtest</code><br>
+      <code>python -m http.server -d dashboard 8000</code></p>
+      <p style="margin-top:10px">Then open <code>http://localhost:8000</code>.</p>
+    </div>`;
+  });
+</script>
+</body>
+</html>

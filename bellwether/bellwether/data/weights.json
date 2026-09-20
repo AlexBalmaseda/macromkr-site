@@ -1,0 +1,29 @@
+{
+  "_provenance": "EXPERT PRIOR, NOT FITTED. These weights encode the direction and rough ordering that the conflict-forecasting literature agrees on (state repression and institutional breakdown lead violence; broad geographic spread matters more than crowd size). They have NOT been estimated from labelled outcomes. Run `bellwether backtest` on your own ingested history before treating any probability as calibrated, and `bellwether fit` to replace them.",
+  "model_version": "escalation-index-0.1",
+  "intercept": -3.2,
+  "persistence_weight": 3.0,
+  "unreliable_signal_discount": 0.5,
+  "squash_scale": 3.0,
+  "weights": {
+    "armed_violence": 0.55,
+    "state_repression": 0.75,
+    "mass_mobilization": 0.35,
+    "mobilization_spread": 0.45,
+    "security_posture": 0.5,
+    "institutional_stress": 0.85,
+    "external_hostility": 0.3,
+    "conflictual_tone": 0.4,
+    "lethality": 0.45
+  },
+  "bands": {
+    "_note": "Cut points are conventional, not derived. Change them to match the cost of a false alarm in your use case.",
+    "ELEVATED": 0.1,
+    "HIGH": 0.25,
+    "SEVERE": 0.5
+  },
+  "coverage": {
+    "min_events_in_window": 10,
+    "min_events_in_baseline": 150
+  }
+}

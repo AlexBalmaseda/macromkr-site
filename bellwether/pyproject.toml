@@ -1,0 +1,16 @@
+[project]
+name = "bellwether"
+version = "0.1.0"
+description = "Open-source conflict and security-crisis early-warning indicators"
+requires-python = ">=3.10"
+dependencies = []          # core runs on the standard library alone
+
+[project.optional-dependencies]
+live = ["requests>=2.28"]  # only needed for the live network connectors
+dev  = ["pytest>=7"]       # tests also run under `python -m unittest`
+
+[project.scripts]
+bellwether = "bellwether.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["bellwether*"]
