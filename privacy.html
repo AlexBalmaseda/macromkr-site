@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Privacy — Myth MacroMKR</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
 <style>
   :root { --bg:#070b12; --panel:#0e1626; --accent:#3da9fc; --gold:#f5c451; --text:#e6edf6; --muted:#8aa0b8; }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -26,8 +27,8 @@
   <div class="lead">
     MacroMKR reads your World of Warcraft data on <strong>your</strong> computer to give you
     recommendations for <strong>your</strong> characters. That data stays on your machine. We
-    have no database of your characters, macros, or logs. The only time anything leaves your
-    computer is if <strong>you</strong> choose to run an optional AI analysis — and even then we store none of it.
+    have no database of your characters, macros, or logs. Only the optional desktop app ever talks to our server: when <strong>you</strong> use one of its AI
+    features, and to check that the server is up and report new game builds. We store none of what you send.
   </div>
 
   <h2>The addon (from CurseForge)</h2>
@@ -37,16 +38,18 @@
     <li>Recommendations are generated locally and are <strong>private to you</strong>.</li>
   </ul>
 
-  <h2>The desktop app (optional, separate download)</h2>
+  <h2>The desktop app, Myth MacroMKR Desktop (optional, separate download)</h2>
   <ul>
     <li>Reads your local WoW files to produce analysis — <strong>all on your computer</strong>.</li>
     <li>We have <strong>no server that stores your characters, logs, or macros</strong>. No account, no tracking.</li>
   </ul>
 
-  <h2>The optional AI feature</h2>
+  <h2>The one exception: the desktop app's AI features</h2>
   <ul>
-    <li>AI is <strong>off by default</strong>. Nothing AI-related happens unless you turn it on.</li>
-    <li>When you do, the app sends a <strong>minimal, derived slice</strong> (your class/spec, aggregate cast counts, the macros being reviewed) to the MacroMKR server, which forwards it to Anthropic's Claude API and returns the result.</li>
+    <li>Its AI features (coaching and macro help) <strong>run when you use them</strong>. They send only what that feature needs, such as your spec, how often you used each ability, or the macro you asked it to improve, over an encrypted connection, to the MacroMKR server, which forwards it to Anthropic's Claude API and returns the result.</li>
+    <li>They <strong>never send your character name, account, realm, guild or raw combat logs</strong>.</li>
+    <li>While the app is open it also checks that our server is up, and when a new game patch appears it reports the game's build number.</li>
+    <li>Our server <strong>never stores your IP address</strong>.</li>
     <li>The MacroMKR server <strong>does not store your request or the response</strong> — only anonymous counters for spend limits.</li>
     <li>Anthropic processes the request to generate the answer; per their API terms, API data is <strong>not used to train models</strong>.</li>
     <li>We never send your account name, email, identity, payment info, or full combat logs.</li>
